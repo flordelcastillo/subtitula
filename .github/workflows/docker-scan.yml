@@ -1,0 +1,56 @@
+name: docker-scan
+
+on:
+  push:
+    branches: [main, devops-evidencias]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-image:
+    name: Construir imagen y escanear con Trivy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -t subtitula:${{ github.sha }} .
+
+      # 1) Informe completo (todas las severidades) a code scanning (SARIF).
+      - name: Trivy (SARIF)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: subtitula:${{ github.sha }}
+          scanners: vuln,secret
+          format: sarif
+          output: trivy-image.sarif
+          exit-code: "0"
+
+      - name: Subir SARIF a code scanning
+        # Los PR de forks no tienen permiso security-events: write.
+        if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      # 2) Puerta de calidad: falla con HIGH/CRITICAL que tengan correccion publicada.
+      # ignore-unfixed: se omiten CVE sin parche disponible (no se pueden corregir
+      # actualizando la imagen); siguen visibles en el SARIF de code scanning.
+      - name: Trivy (falla con HIGH/CRITICAL corregibles)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: subtitula:${{ github.sha }}
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: "1"

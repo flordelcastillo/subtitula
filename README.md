@@ -3,6 +3,7 @@
 **Español** · [English](README.en.md)
 
 [![tests](https://github.com/flordelcastillo/subtitula/actions/workflows/tests.yml/badge.svg)](https://github.com/flordelcastillo/subtitula/actions/workflows/tests.yml)
+[![docker-scan](https://github.com/flordelcastillo/subtitula/actions/workflows/docker-scan.yml/badge.svg)](https://github.com/flordelcastillo/subtitula/actions/workflows/docker-scan.yml)
 [![licencia](https://img.shields.io/badge/licencia-Apache%202.0-blue)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![Gemini Live API](https://img.shields.io/badge/Gemini-Live%20API-f4b54a)
